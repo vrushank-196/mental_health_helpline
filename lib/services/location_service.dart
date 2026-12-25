@@ -2,10 +2,17 @@ import 'package:geolocator/geolocator.dart';
 
 /// A latitude/longitude pair returned by [LocationService].
 class DeviceLocation {
-  const DeviceLocation({required this.latitude, required this.longitude});
+  const DeviceLocation({
+    required this.latitude,
+    required this.longitude,
+    this.recordedAt,
+  });
 
   final double latitude;
   final double longitude;
+
+  /// When this position was recorded, or null for a fresh fix.
+  final DateTime? recordedAt;
 }
 
 /// Gets the phone's current location for SOS.
@@ -18,6 +25,11 @@ abstract class LocationService {
   /// Only call this after the user has started SOS, because it may show the
   /// system location permission prompt.
   Future<DeviceLocation?> currentLocation();
+
+  /// Returns the phone's last known (cached) location, or null if there is
+  /// none. Used only when [currentLocation] fails. It does not ask for
+  /// permission or start GPS, but its timestamp may be old.
+  Future<DeviceLocation?> lastKnownLocation();
 }
 
 /// The real implementation, using the geolocator package.
@@ -57,8 +69,25 @@ class GeolocatorLocationService implements LocationService {
         longitude: position.longitude,
       );
     } catch (_) {
-      // Timeout, GPS turned off mid-way, etc. SOS still continues without
-      // the location: the SMS then says the location could not be found.
+      // Timeout, GPS turned off mid-way, etc. SOS still tries the last known
+      // location, and otherwise continues without a location.
+      return null;
+    }
+  }
+
+  @override
+  Future<DeviceLocation?> lastKnownLocation() async {
+    try {
+      final Position? position = await Geolocator.getLastKnownPosition();
+      if (position == null) {
+        return null;
+      }
+      return DeviceLocation(
+        latitude: position.latitude,
+        longitude: position.longitude,
+        recordedAt: position.timestamp,
+      );
+    } catch (_) {
       return null;
     }
   }

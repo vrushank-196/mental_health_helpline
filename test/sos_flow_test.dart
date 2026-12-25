@@ -9,11 +9,14 @@ import 'package:mental_health_helpline/theme/app_theme.dart';
 
 /// A fake location source. Never touches real GPS or permissions.
 class _FakeLocationService implements LocationService {
-  _FakeLocationService(this.result);
+  _FakeLocationService(this.result, {this.lastKnownResult});
 
   final DeviceLocation? result;
+  final DeviceLocation? lastKnownResult;
   bool shouldThrow = false;
+  bool lastKnownShouldThrow = false;
   int calls = 0;
+  int lastKnownCalls = 0;
 
   @override
   Future<DeviceLocation?> currentLocation() async {
@@ -22,6 +25,15 @@ class _FakeLocationService implements LocationService {
       throw Exception('Location failed');
     }
     return result;
+  }
+
+  @override
+  Future<DeviceLocation?> lastKnownLocation() async {
+    lastKnownCalls++;
+    if (lastKnownShouldThrow) {
+      throw Exception('Last known location failed');
+    }
+    return lastKnownResult;
   }
 }
 
@@ -87,6 +99,10 @@ Future<void> _letSnackBarGo(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 5));
   await tester.pumpAndSettle();
 }
+
+/// Reads the SMS body from our own '%20' encoding (never '+').
+String _smsBody(Uri uri) =>
+    Uri.decodeComponent(uri.query.substring('body='.length));
 
 void main() {
   testWidgets('no contacts: explains, never asks location, offers Call 112', (
@@ -202,6 +218,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(location.calls, 1);
+      expect(location.lastKnownCalls, 0);
       expect(opener.opened.length, 1);
 
       final Uri uri = opener.opened.single;
@@ -211,14 +228,16 @@ void main() {
       final List<String> recipients = uri.path.split(',');
       expect(recipients, <String>['9876543210', '+919812345678']);
 
-      final String body = uri.queryParameters['body']!;
+      // Spaces are '%20' in the raw link, not '+' (which some SMS apps show).
+      expect(uri.query, contains('%20'));
+      expect(uri.query, isNot(contains('+')));
+      final String body = _smsBody(uri);
+      expect(body, contains('SOS: I need help right now.'));
       expect(body, contains('12.971599'));
       expect(body, contains('77.594566'));
       expect(
         body,
-        contains(
-          'https://www.google.com/maps/search/?api=1&query=12.971599,77.594566',
-        ),
+        contains('https://maps.google.com/?q=12.971599,77.594566'),
       );
 
       // The app tells the user to press send themselves.
@@ -249,10 +268,49 @@ void main() {
       expect(uri.scheme, 'sms');
       expect(uri.path, '9876543210');
 
-      final String body = uri.queryParameters['body']!;
+      final String body = _smsBody(uri);
       expect(body, contains('I need help'));
       expect(body, contains('location could not be found'));
-      expect(body, isNot(contains('google.com/maps')));
+      expect(body, isNot(contains('maps.google.com')));
+      expect(location.lastKnownCalls, 1);
+      await _letSnackBarGo(tester);
+    },
+  );
+
+  testWidgets(
+    'fresh location fails: uses last known location and says how old it is',
+    (WidgetTester tester) async {
+      final TrustedContactsStore store = await _makeStore(
+        contacts: <List<String>>[
+          <String>['Amma', '9876543210'],
+        ],
+      );
+      final DateTime twelveMinutesAgo =
+          DateTime.now().subtract(const Duration(minutes: 12));
+      final _FakeLocationService location = _FakeLocationService(
+        null,
+        lastKnownResult: DeviceLocation(
+          latitude: 12.971599,
+          longitude: 77.594566,
+          recordedAt: twelveMinutesAgo,
+        ),
+      );
+      final _FakeOpener opener = _FakeOpener();
+      await _pumpHelp(tester, store: store, location: location, opener: opener);
+
+      await _tapStartSos(tester);
+      await _letCountdownFinish(tester);
+
+      expect(location.calls, 1);
+      expect(location.lastKnownCalls, 1);
+      expect(opener.opened.length, 1);
+
+      final String body = _smsBody(opener.opened.single);
+      expect(body, contains('Last known location'));
+      expect(body, contains('about 12 minutes old'));
+      expect(body, contains('you may have moved since'));
+      expect(body, contains('https://maps.google.com/?q=12.971599,77.594566'));
+      expect(body, isNot(contains('location could not be found')));
       await _letSnackBarGo(tester);
     },
   );
@@ -274,9 +332,10 @@ void main() {
     await _letCountdownFinish(tester);
 
     expect(location.calls, 1);
+    expect(location.lastKnownCalls, 1);
     expect(opener.opened.length, 1);
     expect(
-      opener.opened.single.queryParameters['body'],
+      _smsBody(opener.opened.single),
       contains('location could not be found'),
     );
     await _letSnackBarGo(tester);

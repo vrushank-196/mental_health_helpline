@@ -24,6 +24,11 @@ class _FakeLocationService implements LocationService {
     calls++;
     return null;
   }
+
+  @override
+  Future<DeviceLocation?> lastKnownLocation() async {
+    return null;
+  }
 }
 
 Future<TrustedContactsStore> _emptyStore() async {

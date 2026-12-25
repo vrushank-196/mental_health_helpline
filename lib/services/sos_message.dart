@@ -4,7 +4,15 @@
 /// Google Maps link. When it is not (latitude or longitude is null), the
 /// message still asks for help and clearly says the location could not be
 /// found. The user always presses send in their own SMS app.
-String buildSosMessage({double? latitude, double? longitude}) {
+///
+/// If the coordinates came from the phone's last known location rather than a
+/// fresh GPS fix, pass [recordedAt] so the message says how old it is.
+String buildSosMessage({
+  double? latitude,
+  double? longitude,
+  DateTime? recordedAt,
+  DateTime? now,
+}) {
   const String opening = 'SOS: I need help right now. This is an emergency.';
 
   if (latitude == null || longitude == null) {
@@ -15,11 +23,38 @@ String buildSosMessage({double? latitude, double? longitude}) {
 
   final String lat = latitude.toStringAsFixed(6);
   final String lng = longitude.toStringAsFixed(6);
-  final String mapLink =
-      'https://www.google.com/maps/search/?api=1&query=$lat,$lng';
+  final String mapLink = 'https://maps.google.com/?q=$lat,$lng';
+
+  final String locationLine = recordedAt == null
+      ? 'My location: $lat, $lng\n'
+      : 'Last known location (${describeLocationAge(now ?? DateTime.now(), recordedAt)}; '
+          'you may have moved since): $lat, $lng\n';
 
   return '$opening\n\n'
-      'My location: $lat, $lng\n'
+      '$locationLine'
       'Map: $mapLink\n\n'
       'Please call me or come to this location.';
+}
+
+/// Describes the age of a cached location in plain words, for the SMS text.
+String describeLocationAge(DateTime now, DateTime recordedAt) {
+  Duration age = now.difference(recordedAt);
+  if (age.isNegative) {
+    age = Duration.zero;
+  }
+  final int seconds = age.inSeconds;
+  final int minutes = age.inMinutes;
+  final int hours = age.inHours;
+  final int days = age.inDays;
+
+  if (days >= 1) {
+    return days == 1 ? 'about 1 day old' : 'about $days days old';
+  }
+  if (hours >= 1) {
+    return hours == 1 ? 'about 1 hour old' : 'about $hours hours old';
+  }
+  if (minutes >= 1) {
+    return minutes == 1 ? 'about 1 minute old' : 'about $minutes minutes old';
+  }
+  return seconds < 5 ? 'a few seconds old' : 'about $seconds seconds old';
 }

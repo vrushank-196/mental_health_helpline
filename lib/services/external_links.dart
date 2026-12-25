@@ -23,9 +23,12 @@ Uri dialerUri(String number) {
 /// An `sms:` link that opens the SMS app with the recipients and message
 /// filled in. It never sends the message and needs no SMS permission.
 Uri smsUri({required List<String> recipients, required String body}) {
+  // Do NOT use `queryParameters`: it encodes spaces as '+', and some SMS apps
+  // show that '+' literally instead of a space. Encoding the body ourselves
+  // turns spaces into '%20' (and a literal '+' into '%2B').
   return Uri(
     scheme: 'sms',
     path: recipients.join(','),
-    queryParameters: <String, String>{'body': body},
+    query: 'body=${Uri.encodeComponent(body)}',
   );
 }

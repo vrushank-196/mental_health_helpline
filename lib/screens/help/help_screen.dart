@@ -107,6 +107,16 @@ class HelpScreen extends StatelessWidget {
       location = null;
     }
 
+    // 2b. If no fresh fix could be found, use the phone's last known location
+    //     and include its age so the recipient knows it may be out of date.
+    if (location == null) {
+      try {
+        location = await locationService.lastKnownLocation();
+      } catch (_) {
+        location = null;
+      }
+    }
+
     if (!context.mounted) {
       return;
     }
@@ -118,6 +128,7 @@ class HelpScreen extends StatelessWidget {
     final String message = buildSosMessage(
       latitude: location?.latitude,
       longitude: location?.longitude,
+      recordedAt: location?.recordedAt,
     );
     final Uri link = smsUri(
       recipients: contacts.map((TrustedContact c) => c.phone).toList(),
@@ -386,7 +397,9 @@ class _SosCard extends StatelessWidget {
             Text(
               'Opens your SMS app with a ready-to-send message containing '
               'your location to your trusted contacts. You press send. '
-              'Location permission is asked only when you use SOS.',
+              'If a fresh location is unavailable, the last known location '
+              'is used and its age is shown. Location permission is asked '
+              'only when you use SOS.',
               style: theme.textTheme.bodyMedium?.copyWith(color: onCard),
             ),
             const SizedBox(height: 8),

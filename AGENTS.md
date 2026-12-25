@@ -233,5 +233,10 @@ test/
   no SMS/call permission is requested. If location is off/denied/unavailable
   the message still opens and says the location could not be found. If the
   SMS app cannot open, the message is shown to copy plus a Call 112 button.
+- **SOS fixes — done**: SMS body is encoded with `Uri.encodeComponent` (spaces
+  are `%20`, not `+`); map link is `https://maps.google.com/?q=LAT,LNG`; when
+  a fresh fix fails the phone's last known location (`Geolocator.getLastKnownPosition`)
+  is used and the SMS says how old it is. If there is no cached location either,
+  the SMS still says the location could not be found.
 - **Next**: Step 3 ("I need help now" calm screen) or Step 4 (safety plan), as
   the developer confirms.

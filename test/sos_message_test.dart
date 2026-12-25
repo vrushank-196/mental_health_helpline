@@ -16,10 +16,9 @@ void main() {
       expect(message, contains('77.594566'));
       expect(
         message,
-        contains(
-          'https://www.google.com/maps/search/?api=1&query=12.971599,77.594566',
-        ),
+        contains('https://maps.google.com/?q=12.971599,77.594566'),
       );
+      expect(message, isNot(contains('Last known location')));
     });
 
     test('formats negative coordinates correctly', () {
@@ -30,7 +29,10 @@ void main() {
 
       expect(message, contains('-33.868820'));
       expect(message, contains('-151.209290'));
-      expect(message, contains('query=-33.868820,-151.209290'));
+      expect(
+        message,
+        contains('https://maps.google.com/?q=-33.868820,-151.209290'),
+      );
     });
 
     test('says the location could not be found when there is none', () {
@@ -39,7 +41,7 @@ void main() {
       expect(message, contains('SOS'));
       expect(message, contains('I need help'));
       expect(message, contains('location could not be found'));
-      expect(message, isNot(contains('google.com/maps')));
+      expect(message, isNot(contains('maps.google.com')));
       expect(message, isNot(contains('My location:')));
     });
 
@@ -48,6 +50,58 @@ void main() {
 
       expect(message, contains('location could not be found'));
       expect(message, isNot(contains('12.971599')));
+    });
+
+    test('says how old a last known location is', () {
+      final DateTime now = DateTime(2026, 12, 25, 12, 0);
+      final String message = buildSosMessage(
+        latitude: 12.971599,
+        longitude: 77.594566,
+        recordedAt: now.subtract(const Duration(minutes: 12)),
+        now: now,
+      );
+
+      expect(message, contains('Last known location'));
+      expect(message, contains('about 12 minutes old'));
+      expect(message, contains('you may have moved since'));
+      expect(message, contains('12.971599'));
+      expect(message, contains('77.594566'));
+      expect(
+        message,
+        contains('https://maps.google.com/?q=12.971599,77.594566'),
+      );
+    });
+
+    test('describes older cached locations in hours or days', () {
+      final DateTime now = DateTime(2026, 12, 25, 12, 0);
+
+      expect(
+        buildSosMessage(
+          latitude: 12.97,
+          longitude: 77.59,
+          recordedAt: now.subtract(const Duration(hours: 3)),
+          now: now,
+        ),
+        contains('about 3 hours old'),
+      );
+      expect(
+        buildSosMessage(
+          latitude: 12.97,
+          longitude: 77.59,
+          recordedAt: now.subtract(const Duration(days: 2)),
+          now: now,
+        ),
+        contains('about 2 days old'),
+      );
+      expect(
+        buildSosMessage(
+          latitude: 12.97,
+          longitude: 77.59,
+          recordedAt: now.add(const Duration(seconds: 10)),
+          now: now,
+        ),
+        contains('a few seconds old'),
+      );
     });
   });
 }
