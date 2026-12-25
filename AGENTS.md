@@ -97,7 +97,7 @@ confirm on a real phone.
 | --- | --- | --- |
 | 1 | Project setup and navigation | Done |
 | 2 | Helplines (offline, tap to open dialer) | Done |
-| — | Trusted contacts + SOS with location (pulled forward at the developer's request; in the brief's numbering this is Step 5) | Not started |
+| — | Trusted contacts + SOS with location (pulled forward at the developer's request; in the brief's numbering this is Step 5) | Done |
 | 3 | I need help now (calm screen for suicidal thoughts) | Not started |
 | 4 | Safety plan | Not started |
 | 6 | Ambulance button (108) | Not started |
@@ -144,6 +144,13 @@ login. v3: community space.
   injection. No state-management package.
 - On-device storage: `shared_preferences` only. No servers, no analytics, no
   accounts in v1.
+- Packages added for real features: `url_launcher` (opens `tel:` / `sms:`
+  links), `shared_preferences` (trusted contacts on device), `geolocator`
+  (current location for SOS).
+- Declared Android permissions: `ACCESS_FINE_LOCATION`,
+  `ACCESS_COARSE_LOCATION` only. Never add `CALL_PHONE`, `SEND_SMS`,
+  `READ_CONTACTS` or background location. Debug builds also show `INTERNET`
+  from Flutter's debug manifest; the main manifest has none.
 
 ```bash
 cd ~/mental_health_helpline
@@ -178,8 +185,16 @@ lib/
 │   ├── settings/settings_screen.dart
 │   └── settings/contact_form_dialog.dart
 └── widgets/
-    └── feature_list.dart        shared "coming soon" list
-test/                            widget and unit tests
+    └── feature_preview.dart     shared "coming soon" list cards
+test/
+├── widget_test.dart             app-wide navigation + Settings→SOS flow
+├── helplines_data_test.dart     only confirmed numbers, placeholder checks
+├── help_screen_test.dart        dialer links, placeholder, friendly errors
+├── trusted_contact_test.dart    phone/name validation, JSON
+├── trusted_contacts_store_test.dart  add/edit/delete, max 3, persistence
+├── settings_screen_test.dart    contacts UI (add, edit, delete, limit)
+├── sos_message_test.dart        SMS text with/without coordinates
+└── sos_flow_test.dart           countdown, cancel, location, SMS, no contacts
 ```
 
 ## 10. Working agreements for AI agents
@@ -207,5 +222,16 @@ test/                            widget and unit tests
   Tapping opens the dialer via `tel:` links (`url_launcher`); no call is
   placed automatically and no call permission is requested. College counsellor
   shown as a non-tappable "Number to be confirmed" placeholder.
-- **Next**: trusted contacts in Settings + SOS with location (pulled forward
-  to now).
+- **Trusted contacts + SOS with location — done** (pulled forward from brief
+  step 5): Settings tab lets the user add, edit and delete up to 3 trusted
+  contacts, saved only on device with `shared_preferences`. Help tab has an
+  SOS card: no contacts → dialog with "Add contact" (opens Settings) and
+  "Call 112"; with contacts → 5-second cancellable countdown, then location
+  (permission asked only here, via `geolocator`, 10 s limit), then the SMS app
+  opens pre-filled with all contacts and a message with coordinates + Google
+  Maps link (`sms:` link via `url_launcher`). No SMS is sent automatically and
+  no SMS/call permission is requested. If location is off/denied/unavailable
+  the message still opens and says the location could not be found. If the
+  SMS app cannot open, the message is shown to copy plus a Call 112 button.
+- **Next**: Step 3 ("I need help now" calm screen) or Step 4 (safety plan), as
+  the developer confirms.

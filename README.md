@@ -17,7 +17,7 @@ v1 is being built one feature at a time:
 | 2 | Helplines | Done |
 | 3 | I need help now | Planned |
 | 4 | Safety plan | Planned |
-| 5 | SOS with location | Planned |
+| 5 | SOS with location + trusted contacts | Done (built ahead of steps 3–4) |
 | 6 | Ambulance button (108) | Planned |
 | 7 | Daily check-in | Planned |
 | 8 | Breathing and grounding | Planned |
@@ -70,21 +70,48 @@ flutter test      # runs the widget tests
 
 ```
 lib/
-├── main.dart                    starts the app
+├── main.dart                    starts the app, loads saved trusted contacts
 ├── app.dart                     app title, theme, first screen
 ├── theme/
 │   └── app_theme.dart           colours and shared styles
+├── data/
+│   └── helplines.dart           confirmed helpline numbers + placeholder
+├── models/
+│   └── trusted_contact.dart     trusted contact model + phone/name checks
+├── services/
+│   ├── external_links.dart      tel:/sms: links (opens dialer/SMS app)
+│   ├── trusted_contacts_store.dart  saves up to 3 contacts on the phone
+│   ├── location_service.dart    current location for SOS (geolocator)
+│   └── sos_message.dart         builds the SOS SMS text
 ├── navigation/
 │   └── root_shell.dart          bottom navigation bar + five tabs
 ├── screens/
 │   ├── home/home_screen.dart    urgent help button, check-in, shortcuts
-│   ├── help/help_screen.dart    helplines, ambulance, SOS, safety plan
+│   ├── help/help_screen.dart    SOS card, helplines, coming soon
+│   ├── help/sos_countdown_dialog.dart  5-second cancellable countdown
 │   ├── tools/tools_screen.dart  breathing, mental math, sounds, games
 │   ├── learn/learn_screen.dart  articles and directory
-│   └── settings/settings_screen.dart
+│   ├── settings/settings_screen.dart   trusted contacts list
+│   └── settings/contact_form_dialog.dart  add/edit contact form
 └── widgets/
     └── feature_preview.dart     shared "coming soon" list
 ```
+
+## Permissions
+
+- `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` — declared for SOS only.
+  Android asks the user the first time they run SOS (after the 5-second
+  countdown); never at app startup.
+- No `CALL_PHONE`, no `SEND_SMS`, no contacts or storage permissions. The
+  dialer and SMS app open pre-filled and the user presses call/send.
+- Debug builds also contain `INTERNET` because Flutter's debug tooling needs
+  it to talk to your computer; release builds do not request internet.
+
+## Packages added
+
+- `url_launcher` — opens `tel:` and `sms:` links in the phone's own apps.
+- `shared_preferences` — stores trusted contacts only on this device.
+- `geolocator` — gets the current location for SOS.
 
 ## Safety and privacy rules (for every step)
 

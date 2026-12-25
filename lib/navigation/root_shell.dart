@@ -5,11 +5,28 @@ import '../screens/home/home_screen.dart';
 import '../screens/learn/learn_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../screens/tools/tools_screen.dart';
+import '../services/external_links.dart';
+import '../services/location_service.dart';
+import '../services/trusted_contacts_store.dart';
 
 /// The main frame of the app: five tabs along the bottom and one screen
 /// for the selected tab.
 class RootShell extends StatefulWidget {
-  const RootShell({super.key});
+  const RootShell({
+    super.key,
+    required this.contactsStore,
+    this.locationService = const GeolocatorLocationService(),
+    this.openExternally = launchExternally,
+  });
+
+  /// Trusted contacts saved on this phone. Shared by Help (SOS) and Settings.
+  final TrustedContactsStore contactsStore;
+
+  /// Finds the current location for SOS. Tests pass a fake.
+  final LocationService locationService;
+
+  /// Opens dialer and SMS links. Tests pass a fake.
+  final ExternalOpener openExternally;
 
   @override
   State<RootShell> createState() => _RootShellState();
@@ -34,10 +51,15 @@ class _RootShellState extends State<RootShell> {
   Widget build(BuildContext context) {
     final List<Widget> screens = <Widget>[
       HomeScreen(onOpenTab: _selectTab),
-      const HelpScreen(),
+      HelpScreen(
+        contactsStore: widget.contactsStore,
+        locationService: widget.locationService,
+        openExternally: widget.openExternally,
+        onOpenSettings: () => _selectTab(4),
+      ),
       const ToolsScreen(),
       const LearnScreen(),
-      const SettingsScreen(),
+      SettingsScreen(contactsStore: widget.contactsStore),
     ];
 
     return Scaffold(

@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Used ONLY when the user starts SOS (Help tab). Android asks the user
+         for permission at that moment, not at app startup. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- Deliberately NOT requested: CALL_PHONE, SEND_SMS. The dialer and SMS
+         app open pre-filled and the user presses call/send. -->
     <application
         android:label="Mental Health Helpline"
         android:name="${applicationName}"
@@ -47,9 +53,19 @@
             <action android:name="android.intent.action.DIAL"/>
             <data android:scheme="tel"/>
         </intent>
+        <!-- Lets SOS open the SMS app with recipients and message filled in
+             (sms: links). This does not allow or request SEND_SMS permission. -->
         <intent>
             <action android:name="android.intent.action.VIEW"/>
-            <data android:scheme="tel"/>
+            <data android:scheme="sms"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="smsto"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO"/>
+            <data android:scheme="sms"/>
         </intent>
     </queries>
 </manifest>

@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mental_health_helpline/screens/help/help_screen.dart';
+import 'package:mental_health_helpline/services/trusted_contacts_store.dart';
 
 /// Records links instead of opening real apps.
 class _FakeOpener {
@@ -18,9 +20,18 @@ class _FakeOpener {
   }
 }
 
+Future<TrustedContactsStore> _emptyStore() async {
+  SharedPreferences.setMockInitialValues(<String, Object>{});
+  final SharedPreferences prefs = await SharedPreferences.getInstance();
+  return TrustedContactsStore(prefs)..load();
+}
+
 Future<void> _pumpHelp(WidgetTester tester, _FakeOpener opener) async {
+  final TrustedContactsStore store = await _emptyStore();
   await tester.pumpWidget(
-    MaterialApp(home: HelpScreen(openExternally: opener.call)),
+    MaterialApp(
+      home: HelpScreen(contactsStore: store, openExternally: opener.call),
+    ),
   );
 }
 
@@ -44,8 +55,15 @@ void main() {
   ) async {
     await _pumpHelp(tester, _FakeOpener());
 
+    expect(find.text('Start SOS'), findsOneWidget);
+
+    await _scrollTo(tester, find.text('14416'));
     expect(find.text('14416'), findsOneWidget);
+
+    await _scrollTo(tester, find.text('1-800-891-4416'));
     expect(find.text('1-800-891-4416'), findsOneWidget);
+
+    await _scrollTo(tester, find.text('112'));
     expect(find.text('112'), findsOneWidget);
 
     await _scrollTo(tester, find.text('College counsellor'));
