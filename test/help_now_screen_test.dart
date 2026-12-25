@@ -179,7 +179,11 @@ void main() {
       ],
     );
     final _FakeLocationService location = _FakeLocationService(
-      const DeviceLocation(latitude: 12.971599, longitude: 77.594566),
+      const DeviceLocation(
+        latitude: 12.971599,
+        longitude: 77.594566,
+        accuracy: 12,
+      ),
     );
     final _FakeOpener opener = _FakeOpener();
     await _pumpHelpNow(
@@ -200,12 +204,27 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(location.calls, 1);
+    expect(find.text('Share your SOS'), findsOneWidget);
+    expect(
+      find.widgetWithText(OutlinedButton, 'Share on WhatsApp'),
+      findsOneWidget,
+    );
+
+    final Finder sms = find.widgetWithText(
+      FilledButton,
+      'Open SMS to all contacts',
+    );
+    await tester.ensureVisible(sms);
+    await tester.tap(sms);
+    await tester.pumpAndSettle();
+
     expect(opener.opened.length, 1);
     final Uri uri = opener.opened.single;
     expect(uri.scheme, 'sms');
     expect(uri.path, '9876543210');
     expect(uri.query, isNot(contains('+')));
     final String body = _smsBody(uri);
+    expect(body, contains('accurate to about 12 m'));
     expect(body, contains('12.971599'));
     expect(body, contains('https://maps.google.com/?q=12.971599,77.594566'));
     await _letSnackBarGo(tester);

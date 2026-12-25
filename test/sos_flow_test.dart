@@ -41,9 +41,17 @@ class _FakeLocationService implements LocationService {
 class _FakeOpener {
   final List<Uri> opened = <Uri>[];
   bool result = true;
+  bool whatsAppResult = true;
+  bool whatsAppThrows = false;
 
   Future<bool> call(Uri uri) async {
     opened.add(uri);
+    if (uri.host == 'wa.me') {
+      if (whatsAppThrows) {
+        throw Exception('WhatsApp failed');
+      }
+      return whatsAppResult;
+    }
     return result;
   }
 }
@@ -103,6 +111,17 @@ Future<void> _letSnackBarGo(WidgetTester tester) async {
 /// Reads the SMS body from our own '%20' encoding (never '+').
 String _smsBody(Uri uri) =>
     Uri.decodeComponent(uri.query.substring('body='.length));
+
+/// Picks the main SMS action in the post-countdown share dialog.
+Future<void> _tapOpenSms(WidgetTester tester) async {
+  final Finder button = find.widgetWithText(
+    FilledButton,
+    'Open SMS to all contacts',
+  );
+  await tester.ensureVisible(button);
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('no contacts: explains, never asks location, offers Call 112', (
@@ -195,7 +214,11 @@ void main() {
         ],
       );
       final _FakeLocationService location = _FakeLocationService(
-        const DeviceLocation(latitude: 12.971599, longitude: 77.594566),
+        const DeviceLocation(
+          latitude: 12.971599,
+          longitude: 77.594566,
+          accuracy: 15,
+        ),
       );
       final _FakeOpener opener = _FakeOpener();
       await _pumpHelp(tester, store: store, location: location, opener: opener);
@@ -219,6 +242,17 @@ void main() {
 
       expect(location.calls, 1);
       expect(location.lastKnownCalls, 0);
+      expect(find.text('Share your SOS'), findsOneWidget);
+      expect(
+        find.widgetWithText(FilledButton, 'Open SMS to all contacts'),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(OutlinedButton, 'Share on WhatsApp'),
+        findsOneWidget,
+      );
+
+      await _tapOpenSms(tester);
       expect(opener.opened.length, 1);
 
       final Uri uri = opener.opened.single;
@@ -233,6 +267,7 @@ void main() {
       expect(uri.query, isNot(contains('+')));
       final String body = _smsBody(uri);
       expect(body, contains('SOS: I need help right now.'));
+      expect(body, contains('accurate to about 15 m'));
       expect(body, contains('12.971599'));
       expect(body, contains('77.594566'));
       expect(
@@ -260,6 +295,7 @@ void main() {
 
       await _tapStartSos(tester);
       await _letCountdownFinish(tester);
+      await _tapOpenSms(tester);
 
       expect(location.calls, 1);
       expect(opener.opened.length, 1);
@@ -300,6 +336,7 @@ void main() {
 
       await _tapStartSos(tester);
       await _letCountdownFinish(tester);
+      await _tapOpenSms(tester);
 
       expect(location.calls, 1);
       expect(location.lastKnownCalls, 1);
@@ -307,7 +344,9 @@ void main() {
 
       final String body = _smsBody(opener.opened.single);
       expect(body, contains('Last known location'));
+      expect(body, contains('approximate'));
       expect(body, contains('about 12 minutes old'));
+      expect(body, isNot(contains('accurate to about')));
       expect(body, contains('you may have moved since'));
       expect(body, contains('https://maps.google.com/?q=12.971599,77.594566'));
       expect(body, isNot(contains('location could not be found')));
@@ -330,6 +369,7 @@ void main() {
 
     await _tapStartSos(tester);
     await _letCountdownFinish(tester);
+    await _tapOpenSms(tester);
 
     expect(location.calls, 1);
     expect(location.lastKnownCalls, 1);
@@ -357,6 +397,7 @@ void main() {
 
     await _tapStartSos(tester);
     await _letCountdownFinish(tester);
+    await _tapOpenSms(tester);
 
     expect(find.text('Could not open your SMS app'), findsOneWidget);
     expect(find.textContaining('12.971599'), findsOneWidget);
@@ -365,5 +406,126 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(opener.opened.last, Uri.parse('tel:112'));
+  });
+
+  testWidgets('Share on WhatsApp uses the chosen contact and the same message', (
+    WidgetTester tester,
+  ) async {
+    final TrustedContactsStore store = await _makeStore(
+      contacts: <List<String>>[
+        <String>['Amma', '9876543210'],
+        <String>['Ravi', '+91 98123 45678'],
+      ],
+    );
+    final _FakeLocationService location = _FakeLocationService(
+      const DeviceLocation(
+        latitude: 12.971599,
+        longitude: 77.594566,
+        accuracy: 15,
+      ),
+    );
+    final _FakeOpener opener = _FakeOpener();
+    await _pumpHelp(tester, store: store, location: location, opener: opener);
+
+    await _tapStartSos(tester);
+    await _letCountdownFinish(tester);
+
+    // Choose the second contact for WhatsApp.
+    await tester.tap(find.text('Ravi'));
+    await tester.pump();
+    final Finder button = find.widgetWithText(
+      OutlinedButton,
+      'Share on WhatsApp',
+    );
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(opener.opened.length, 1);
+    final Uri uri = opener.opened.single;
+    expect(uri.scheme, 'https');
+    expect(uri.host, 'wa.me');
+    expect(uri.path, '/919812345678');
+    expect(uri.toString(), isNot(contains('+')));
+    expect(uri.query, startsWith('text='));
+    expect(uri.query, contains('%20'));
+
+    final String body = Uri.decodeComponent(uri.query.substring('text='.length));
+    expect(body, contains('SOS: I need help right now.'));
+    expect(body, contains('accurate to about 15 m'));
+    expect(body, contains('12.971599'));
+    expect(
+      body,
+      contains('https://maps.google.com/?q=12.971599,77.594566'),
+    );
+    await _letSnackBarGo(tester);
+  });
+
+  testWidgets('if WhatsApp cannot open, the SMS option stays available', (
+    WidgetTester tester,
+  ) async {
+    final TrustedContactsStore store = await _makeStore(
+      contacts: <List<String>>[
+        <String>['Amma', '9876543210'],
+      ],
+    );
+    final _FakeLocationService location = _FakeLocationService(
+      const DeviceLocation(latitude: 12.971599, longitude: 77.594566),
+    );
+    final _FakeOpener opener = _FakeOpener()..whatsAppResult = false;
+    await _pumpHelp(tester, store: store, location: location, opener: opener);
+
+    await _tapStartSos(tester);
+    await _letCountdownFinish(tester);
+
+    final Finder whatsApp = find.widgetWithText(
+      OutlinedButton,
+      'Share on WhatsApp',
+    );
+    await tester.ensureVisible(whatsApp);
+    await tester.tap(whatsApp);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Could not open WhatsApp'), findsOneWidget);
+    expect(
+      find.widgetWithText(FilledButton, 'Open SMS to all contacts'),
+      findsOneWidget,
+    );
+
+    await _tapOpenSms(tester);
+    expect(opener.opened.last.scheme, 'sms');
+    expect(_smsBody(opener.opened.last), contains('I need help'));
+    await _letSnackBarGo(tester);
+  });
+
+  testWidgets('if opening WhatsApp throws, SMS is still available', (
+    WidgetTester tester,
+  ) async {
+    final TrustedContactsStore store = await _makeStore(
+      contacts: <List<String>>[
+        <String>['Amma', '9876543210'],
+      ],
+    );
+    final _FakeLocationService location = _FakeLocationService(
+      const DeviceLocation(latitude: 12.971599, longitude: 77.594566),
+    );
+    final _FakeOpener opener = _FakeOpener()..whatsAppThrows = true;
+    await _pumpHelp(tester, store: store, location: location, opener: opener);
+
+    await _tapStartSos(tester);
+    await _letCountdownFinish(tester);
+
+    final Finder whatsApp = find.widgetWithText(
+      OutlinedButton,
+      'Share on WhatsApp',
+    );
+    await tester.ensureVisible(whatsApp);
+    await tester.tap(whatsApp);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Could not open WhatsApp'), findsOneWidget);
+    await _tapOpenSms(tester);
+    expect(opener.opened.last.scheme, 'sms');
+    await _letSnackBarGo(tester);
   });
 }

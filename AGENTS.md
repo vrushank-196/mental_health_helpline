@@ -251,5 +251,13 @@ test/
   saved, says so honestly and offers a link to Settings. The screen states
   "Wording pending counsellor review." The SOS flow was extracted into
   `services/sos_flow.dart` so Help and HelpNow share it.
+- **SOS accuracy and WhatsApp option — done**: high-accuracy location fix;
+  fresh fixes include "accurate to about X m", while last known locations keep
+  their age and are labelled approximate. After the countdown, SMS stays the
+  main action ("Open SMS to all contacts"), plus "Share on WhatsApp" for one
+  chosen trusted contact via `https://wa.me/NUMBER?text=ENCODED_MESSAGE`
+  (+91 added only to 10-digit Indian numbers; "+" and spaces stripped). If
+  WhatsApp cannot open, the SMS option stays available. Nothing is sent
+  automatically.
 - **Next**: Step 4 (safety plan) or Step 6 (ambulance button), as the developer
   confirms.

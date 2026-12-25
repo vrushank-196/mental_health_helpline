@@ -45,4 +45,41 @@ void main() {
       expect(uri.query, 'body=SOS');
     });
   });
+
+  group('whatsAppUri', () {
+    test('adds +91 to 10-digit Indian numbers and strips + and spaces', () {
+      const String body = 'SOS: I need help right now.';
+      final Uri uri = whatsAppUri(phone: '98765 43210', body: body);
+
+      expect(
+        uri.toString(),
+        'https://wa.me/919876543210?text=${Uri.encodeComponent(body)}',
+      );
+      expect(uri.host, 'wa.me');
+      expect(uri.path, '/919876543210');
+      expect(uri.query, startsWith('text='));
+      expect(uri.query, isNot(contains('+')));
+      expect(Uri.decodeComponent(uri.query.substring('text='.length)), body);
+    });
+
+    test('keeps the country code for numbers that already have one', () {
+      final Uri uri = whatsAppUri(
+        phone: '+91 98123 45678',
+        body: 'SOS message',
+      );
+
+      expect(uri.path, '/919812345678');
+      expect(uri.toString(), isNot(contains('+')));
+      expect(uri.toString(), isNot(contains(' ')));
+    });
+
+    test('does not add +91 to other international numbers', () {
+      final Uri uri = whatsAppUri(
+        phone: '+44 7700 900123',
+        body: 'SOS message',
+      );
+
+      expect(uri.path, '/447700900123');
+    });
+  });
 }

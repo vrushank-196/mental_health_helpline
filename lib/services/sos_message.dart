@@ -6,10 +6,12 @@
 /// found. The user always presses send in their own SMS app.
 ///
 /// If the coordinates came from the phone's last known location rather than a
-/// fresh GPS fix, pass [recordedAt] so the message says how old it is.
+/// fresh GPS fix, pass [recordedAt] so the message says it is approximate and
+/// how old it is. For a fresh high-accuracy fix, pass [accuracy] in metres.
 String buildSosMessage({
   double? latitude,
   double? longitude,
+  double? accuracy,
   DateTime? recordedAt,
   DateTime? now,
 }) {
@@ -25,10 +27,14 @@ String buildSosMessage({
   final String lng = longitude.toStringAsFixed(6);
   final String mapLink = 'https://maps.google.com/?q=$lat,$lng';
 
-  final String locationLine = recordedAt == null
-      ? 'My location: $lat, $lng\n'
-      : 'Last known location (${describeLocationAge(now ?? DateTime.now(), recordedAt)}; '
-          'you may have moved since): $lat, $lng\n';
+  final String locationLine = switch (recordedAt != null) {
+    true => 'Last known location (approximate, '
+        '${describeLocationAge(now ?? DateTime.now(), recordedAt!)}; '
+        'you may have moved since): $lat, $lng\n',
+    false when accuracy != null =>
+      'My location (accurate to about ${accuracy.round()} m): $lat, $lng\n',
+    false => 'My location: $lat, $lng\n',
+  };
 
   return '$opening\n\n'
       '$locationLine'

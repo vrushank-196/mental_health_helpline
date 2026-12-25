@@ -32,3 +32,16 @@ Uri smsUri({required List<String> recipients, required String body}) {
     query: 'body=${Uri.encodeComponent(body)}',
   );
 }
+
+/// A `https://wa.me/NUMBER?text=ENCODED_MESSAGE` link for one contact.
+///
+/// WhatsApp opens with the message ready; nothing is sent automatically.
+/// Adds +91 to 10-digit Indian numbers, and keeps only digits in the link
+/// (so "+" and spaces are stripped).
+Uri whatsAppUri({required String phone, required String body}) {
+  String digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+  if (digits.length == 10) {
+    digits = '91$digits';
+  }
+  return Uri.parse('https://wa.me/$digits?text=${Uri.encodeComponent(body)}');
+}

@@ -5,11 +5,15 @@ class DeviceLocation {
   const DeviceLocation({
     required this.latitude,
     required this.longitude,
+    this.accuracy,
     this.recordedAt,
   });
 
   final double latitude;
   final double longitude;
+
+  /// Horizontal accuracy of a fresh fix, in metres. Null for a cached fix.
+  final double? accuracy;
 
   /// When this position was recorded, or null for a fresh fix.
   final DateTime? recordedAt;
@@ -58,6 +62,7 @@ class GeolocatorLocationService implements LocationService {
         return null;
       }
 
+      // Ask the phone for a high-accuracy fix (network + GPS where available).
       final Position position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
@@ -67,6 +72,7 @@ class GeolocatorLocationService implements LocationService {
       return DeviceLocation(
         latitude: position.latitude,
         longitude: position.longitude,
+        accuracy: position.accuracy,
       );
     } catch (_) {
       // Timeout, GPS turned off mid-way, etc. SOS still tries the last known

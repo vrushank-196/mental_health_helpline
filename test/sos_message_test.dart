@@ -52,17 +52,35 @@ void main() {
       expect(message, isNot(contains('12.971599')));
     });
 
-    test('says how old a last known location is', () {
+    test('includes the high-accuracy estimate for a fresh fix', () {
+      final String message = buildSosMessage(
+        latitude: 12.971599,
+        longitude: 77.594566,
+        accuracy: 14.6,
+      );
+
+      expect(message, contains('accurate to about 15 m'));
+      expect(message, isNot(contains('Last known location')));
+      expect(
+        message,
+        contains('https://maps.google.com/?q=12.971599,77.594566'),
+      );
+    });
+
+    test('says a last known location is approximate and how old it is', () {
       final DateTime now = DateTime(2026, 12, 25, 12, 0);
       final String message = buildSosMessage(
         latitude: 12.971599,
         longitude: 77.594566,
+        accuracy: 14.6,
         recordedAt: now.subtract(const Duration(minutes: 12)),
         now: now,
       );
 
       expect(message, contains('Last known location'));
+      expect(message, contains('approximate'));
       expect(message, contains('about 12 minutes old'));
+      expect(message, isNot(contains('accurate to about')));
       expect(message, contains('you may have moved since'));
       expect(message, contains('12.971599'));
       expect(message, contains('77.594566'));
