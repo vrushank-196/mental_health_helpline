@@ -8,6 +8,7 @@ import '../screens/settings/settings_screen.dart';
 import '../screens/tools/tools_screen.dart';
 import '../services/external_links.dart';
 import '../services/location_service.dart';
+import '../services/math_stats_store.dart';
 import '../services/trusted_contacts_store.dart';
 
 /// The main frame of the app: five tabs along the bottom and one screen
@@ -16,12 +17,16 @@ class RootShell extends StatefulWidget {
   const RootShell({
     super.key,
     required this.contactsStore,
+    required this.mathStatsStore,
     this.locationService = const GeolocatorLocationService(),
     this.openExternally = launchExternally,
   });
 
   /// Trusted contacts saved on this phone. Shared by Help (SOS) and Settings.
   final TrustedContactsStore contactsStore;
+
+  /// Private mental-math stats saved on this phone.
+  final MathStatsStore mathStatsStore;
 
   /// Finds the current location for SOS. Tests pass a fake.
   final LocationService locationService;
@@ -76,7 +81,7 @@ class _RootShellState extends State<RootShell> {
         onOpenSettings: () => _selectTab(4),
         onOpenHelpNow: _openHelpNow,
       ),
-      const ToolsScreen(),
+      ToolsScreen(mathStatsStore: widget.mathStatsStore),
       const LearnScreen(),
       SettingsScreen(contactsStore: widget.contactsStore),
     ];

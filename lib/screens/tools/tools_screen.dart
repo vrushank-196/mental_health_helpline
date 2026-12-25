@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../services/math_stats_store.dart';
 import '../../widgets/feature_preview.dart';
 import 'tool_routes.dart';
 
 /// The Tools tab: offline exercises and small games.
 class ToolsScreen extends StatelessWidget {
-  const ToolsScreen({super.key});
+  const ToolsScreen({super.key, required this.mathStatsStore});
+
+  final MathStatsStore mathStatsStore;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +31,11 @@ class ToolsScreen extends StatelessWidget {
               title: 'Breathing and grounding',
               note: 'Guided breathing timer and 5-4-3-2-1 senses exercise.',
             ),
-            onTap: () => openTool(context, ToolId.breathing),
+            onTap: () => openTool(
+              context,
+              ToolId.breathing,
+              mathStatsStore: mathStatsStore,
+            ),
           ),
           const SizedBox(height: 12),
           FeatureCard(
@@ -37,16 +44,25 @@ class ToolsScreen extends StatelessWidget {
               title: 'Grounding (5-4-3-2-1)',
               note: 'Notice your surroundings, one sense at a time.',
             ),
-            onTap: () => openTool(context, ToolId.grounding),
+            onTap: () => openTool(
+              context,
+              ToolId.grounding,
+              mathStatsStore: mathStatsStore,
+            ),
           ),
           const SizedBox(height: 12),
-          const FeatureCard(
-            item: FeatureItem(
+          FeatureCard(
+            item: const FeatureItem(
               icon: Icons.calculate_outlined,
               title: 'Mental math',
               note:
-                  'Timed or untimed rounds, levels and personal streaks. '
-                  'Coming soon.',
+                  'Easy to hard rounds, timed or untimed, with a private '
+                  'streak.',
+            ),
+            onTap: () => openTool(
+              context,
+              ToolId.mentalMath,
+              mathStatsStore: mathStatsStore,
             ),
           ),
           const SizedBox(height: 12),

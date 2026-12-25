@@ -22,7 +22,7 @@ v1 is being built one feature at a time:
 | 7 | Daily check-in | Planned |
 | 8 | Breathing and grounding | Done |
 | 9 | Awareness articles | Planned |
-| 10 | Mental math | Planned |
+| 10 | Mental math | Done |
 
 v2: binaural beats, counsellor and clinic directory, anti-stress games,
 optional login. v3: community space.

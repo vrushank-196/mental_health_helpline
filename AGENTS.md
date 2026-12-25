@@ -104,7 +104,7 @@ confirm on a real phone.
 | 7 | Daily check-in | Not started |
 | 8 | Breathing and grounding | Done |
 | 9 | Awareness articles | Not started |
-| 10 | Mental math | Not started |
+| 10 | Mental math | Done |
 
 v2: binaural beats, counsellor/clinic directory, anti-stress games, optional
 login. v3: community space.
@@ -175,6 +175,8 @@ lib/
 │   ├── external_links.dart      tel:/sms: link helpers (url_launcher)
 │   ├── trusted_contacts_store.dart  on-device contacts (max 3)
 │   ├── location_service.dart    device location (geolocator)
+│   ├── math_stats_store.dart    private best score and streak on phone
+│   ├── mental_math.dart         question generator for easy/medium/hard
 │   ├── sos_flow.dart            shared countdown / location / SMS flow
 │   └── sos_message.dart         builds the SOS SMS text
 ├── navigation/root_shell.dart   bottom navigation + five tabs
@@ -185,6 +187,7 @@ lib/
 │   ├── help/sos_countdown_dialog.dart
 │   ├── tools/breathing_screen.dart    breathing timer
 │   ├── tools/grounding_screen.dart    5-4-3-2-1 senses exercise
+│   ├── tools/mental_math_screen.dart  easy to hard rounds, timed/untimed
 │   ├── tools/tool_routes.dart         opens a tool screen by id
 │   ├── tools/tools_screen.dart
 │   ├── learn/learn_screen.dart
@@ -203,7 +206,8 @@ test/
 ├── external_links_test.dart     sms: body encoding (%20, not '+')
 ├── sos_message_test.dart        SMS text with/without coordinates
 ├── sos_flow_test.dart           countdown, cancel, location, SMS, no contacts
-└── help_now_screen_test.dart    Step 3 calm screen buttons and SOS
+├── help_now_screen_test.dart    Step 3 calm screen buttons and SOS
+└── mental_math_test.dart        levels, scoring, private streak
 ```
 
 ## 10. Working agreements for AI agents
@@ -268,5 +272,9 @@ test/
   phases, pause/reset, rounds) and 5-4-3-2-1 Grounding senses exercise with a
   per-step timer and next/restart controls. Available from the Tools tab with
   cautious wording ("may help you feel steadier", not treatment).
+- **Step 10 — done**: offline Mental math with Easy, Medium and Hard levels,
+  timed (20 s per question) or untimed 10-question rounds, instant feedback,
+  and a private best score and streak saved on this phone with
+  `shared_preferences`. No account or public leaderboard.
 - **Next**: Step 4 (safety plan), Step 6 (ambulance button), or the remaining
   requested tools, as the developer confirms.

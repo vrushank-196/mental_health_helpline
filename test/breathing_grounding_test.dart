@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mental_health_helpline/screens/tools/breathing_screen.dart';
 import 'package:mental_health_helpline/screens/tools/grounding_screen.dart';
 import 'package:mental_health_helpline/screens/tools/tools_screen.dart';
+import 'package:mental_health_helpline/services/math_stats_store.dart';
 import 'package:mental_health_helpline/theme/app_theme.dart';
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
@@ -12,11 +14,16 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   );
 }
 
+Future<MathStatsStore> _statsStore() async {
+  SharedPreferences.setMockInitialValues(<String, Object>{});
+  return MathStatsStore(await SharedPreferences.getInstance())..load();
+}
+
 void main() {
   testWidgets('Tools tab opens breathing and grounding offline', (
     WidgetTester tester,
   ) async {
-    await _pump(tester, const ToolsScreen());
+    await _pump(tester, ToolsScreen(mathStatsStore: await _statsStore()));
 
     await tester.tap(find.widgetWithText(ListTile, 'Breathing and grounding'));
     await tester.pumpAndSettle();

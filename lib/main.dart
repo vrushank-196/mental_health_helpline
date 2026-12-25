@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'services/math_stats_store.dart';
 import 'services/trusted_contacts_store.dart';
 
 Future<void> main() async {
@@ -12,6 +13,12 @@ Future<void> main() async {
   final SharedPreferences prefs = await SharedPreferences.getInstance();
   final TrustedContactsStore contactsStore = TrustedContactsStore(prefs)
     ..load();
+  final MathStatsStore mathStatsStore = MathStatsStore(prefs)..load();
 
-  runApp(MentalHealthApp(contactsStore: contactsStore));
+  runApp(
+    MentalHealthApp(
+      contactsStore: contactsStore,
+      mathStatsStore: mathStatsStore,
+    ),
+  );
 }

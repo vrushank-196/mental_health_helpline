@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mental_health_helpline/app.dart';
 import 'package:mental_health_helpline/services/location_service.dart';
+import 'package:mental_health_helpline/services/math_stats_store.dart';
 import 'package:mental_health_helpline/services/trusted_contacts_store.dart';
 
 /// Finds dialer/SMS links instead of opening real apps.
@@ -31,16 +32,16 @@ class _FakeLocationService implements LocationService {
   }
 }
 
-Future<TrustedContactsStore> _emptyStore() async {
+Future<SharedPreferences> _emptyPrefs() async {
   SharedPreferences.setMockInitialValues(<String, Object>{});
-  final SharedPreferences prefs = await SharedPreferences.getInstance();
-  return TrustedContactsStore(prefs)..load();
+  return SharedPreferences.getInstance();
 }
 
 Future<MentalHealthApp> _buildApp() async {
-  final TrustedContactsStore store = await _emptyStore();
+  final SharedPreferences prefs = await _emptyPrefs();
   return MentalHealthApp(
-    contactsStore: store,
+    contactsStore: TrustedContactsStore(prefs)..load(),
+    mathStatsStore: MathStatsStore(prefs)..load(),
     locationService: _FakeLocationService(),
     openExternally: _FakeOpener().call,
   );
@@ -117,11 +118,13 @@ void main() {
   testWidgets('contact added in Settings is used by SOS on the Help tab', (
     WidgetTester tester,
   ) async {
-    final TrustedContactsStore store = await _emptyStore();
+    final SharedPreferences prefs = await _emptyPrefs();
+    final TrustedContactsStore store = TrustedContactsStore(prefs)..load();
     final _FakeLocationService location = _FakeLocationService();
     await tester.pumpWidget(
       MentalHealthApp(
         contactsStore: store,
+        mathStatsStore: MathStatsStore(prefs)..load(),
         locationService: location,
         openExternally: _FakeOpener().call,
       ),
