@@ -74,11 +74,18 @@ class ToolsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const FeatureCard(
-            item: FeatureItem(
+          FeatureCard(
+            item: const FeatureItem(
               icon: Icons.extension_outlined,
-              title: 'Anti-stress games',
-              note: 'Simple relaxing toys. Planned for v2.',
+              title: 'Anti-stress toys',
+              note:
+                  'Bubble pop, fidget switches, spinner and drawing pad, '
+                  'plus a link to Antistress by JindoBlu (has ads).',
+            ),
+            onTap: () => openTool(
+              context,
+              ToolId.antiStress,
+              mathStatsStore: mathStatsStore,
             ),
           ),
         ],
