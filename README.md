@@ -15,7 +15,7 @@ v1 is being built one feature at a time:
 | ---- | ------- | ------ |
 | 1 | Project setup and navigation | Done |
 | 2 | Helplines | Done |
-| 3 | I need help now | Planned |
+| 3 | I need help now | Done (wording pending counsellor review) |
 | 4 | Safety plan | Planned |
 | 5 | SOS with location + trusted contacts | Done (built ahead of steps 3–4) |
 | 6 | Ambulance button (108) | Planned |
@@ -82,12 +82,14 @@ lib/
 │   ├── external_links.dart      tel:/sms: links (opens dialer/SMS app)
 │   ├── trusted_contacts_store.dart  saves up to 3 contacts on the phone
 │   ├── location_service.dart    current location for SOS (geolocator)
+│   ├── sos_flow.dart            shared countdown / location / SMS flow
 │   └── sos_message.dart         builds the SOS SMS text
 ├── navigation/
 │   └── root_shell.dart          bottom navigation bar + five tabs
 ├── screens/
 │   ├── home/home_screen.dart    urgent help button, check-in, shortcuts
 │   ├── help/help_screen.dart    SOS card, helplines, coming soon
+│   ├── help/help_now_screen.dart    "I need help now" calm screen
 │   ├── help/sos_countdown_dialog.dart  5-second cancellable countdown
 │   ├── tools/tools_screen.dart  breathing, mental math, sounds, games
 │   ├── learn/learn_screen.dart  articles and directory

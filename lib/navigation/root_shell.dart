@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../screens/help/help_now_screen.dart';
 import '../screens/help/help_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/learn/learn_screen.dart';
@@ -47,15 +48,33 @@ class _RootShellState extends State<RootShell> {
     });
   }
 
+  /// Opens the calm "I need help now" screen on top of the current tab.
+  Future<void> _openHelpNow() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => HelpNowScreen(
+          contactsStore: widget.contactsStore,
+          locationService: widget.locationService,
+          openExternally: widget.openExternally,
+          onOpenSettings: () {
+            Navigator.of(context).pop();
+            _selectTab(4);
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<Widget> screens = <Widget>[
-      HomeScreen(onOpenTab: _selectTab),
+      HomeScreen(onOpenTab: _selectTab, onOpenHelpNow: _openHelpNow),
       HelpScreen(
         contactsStore: widget.contactsStore,
         locationService: widget.locationService,
         openExternally: widget.openExternally,
         onOpenSettings: () => _selectTab(4),
+        onOpenHelpNow: _openHelpNow,
       ),
       const ToolsScreen(),
       const LearnScreen(),

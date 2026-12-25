@@ -16,9 +16,12 @@ class FeatureItem {
 /// A single "coming soon" card, so screens that mix real features and
 /// upcoming ones (such as Help) can use the same look.
 class FeatureCard extends StatelessWidget {
-  const FeatureCard({super.key, required this.item});
+  const FeatureCard({super.key, required this.item, this.onTap});
 
   final FeatureItem item;
+
+  /// When set, the card is tappable (for features that are now built).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +29,7 @@ class FeatureCard extends StatelessWidget {
 
     return Card(
       child: ListTile(
+        onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: Icon(item.icon, color: theme.colorScheme.primary, size: 28),
         title: Text(
@@ -38,6 +42,7 @@ class FeatureCard extends StatelessWidget {
           padding: const EdgeInsets.only(top: 2),
           child: Text(item.note),
         ),
+        trailing: onTap == null ? null : const Icon(Icons.chevron_right),
       ),
     );
   }

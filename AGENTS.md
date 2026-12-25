@@ -98,7 +98,7 @@ confirm on a real phone.
 | 1 | Project setup and navigation | Done |
 | 2 | Helplines (offline, tap to open dialer) | Done |
 | — | Trusted contacts + SOS with location (pulled forward at the developer's request; in the brief's numbering this is Step 5) | Done |
-| 3 | I need help now (calm screen for suicidal thoughts) | Not started |
+| 3 | I need help now (calm screen for suicidal thoughts) | Done (wording pending counsellor review) |
 | 4 | Safety plan | Not started |
 | 6 | Ambulance button (108) | Not started |
 | 7 | Daily check-in | Not started |
@@ -174,11 +174,13 @@ lib/
 │   ├── external_links.dart      tel:/sms: link helpers (url_launcher)
 │   ├── trusted_contacts_store.dart  on-device contacts (max 3)
 │   ├── location_service.dart    device location (geolocator)
+│   ├── sos_flow.dart            shared countdown / location / SMS flow
 │   └── sos_message.dart         builds the SOS SMS text
 ├── navigation/root_shell.dart   bottom navigation + five tabs
 ├── screens/
 │   ├── home/home_screen.dart
 │   ├── help/help_screen.dart
+│   ├── help/help_now_screen.dart    Step 3 calm screen
 │   ├── help/sos_countdown_dialog.dart
 │   ├── tools/tools_screen.dart
 │   ├── learn/learn_screen.dart
@@ -193,8 +195,10 @@ test/
 ├── trusted_contact_test.dart    phone/name validation, JSON
 ├── trusted_contacts_store_test.dart  add/edit/delete, max 3, persistence
 ├── settings_screen_test.dart    contacts UI (add, edit, delete, limit)
+├── external_links_test.dart     sms: body encoding (%20, not '+')
 ├── sos_message_test.dart        SMS text with/without coordinates
-└── sos_flow_test.dart           countdown, cancel, location, SMS, no contacts
+├── sos_flow_test.dart           countdown, cancel, location, SMS, no contacts
+└── help_now_screen_test.dart    Step 3 calm screen buttons and SOS
 ```
 
 ## 10. Working agreements for AI agents
@@ -238,5 +242,14 @@ test/
   a fresh fix fails the phone's last known location (`Geolocator.getLastKnownPosition`)
   is used and the SMS says how old it is. If there is no cached location either,
   the SMS still says the location could not be found.
-- **Next**: Step 3 ("I need help now" calm screen) or Step 4 (safety plan), as
-  the developer confirms.
+- **Step 3 — done (wording pending counsellor review)**: "I need help now"
+  calm screen opened in one tap from the Home button and linked from the Help
+  tab. Offline, short calm wording, no chatbot, no mention of self-harm
+  methods. Large dialer-only buttons for Tele-MANAS 14416, emergency 112 and
+  each saved trusted contact, plus the same cancellable SOS flow (countdown,
+  location with last-known fallback, pre-filled SMS). With no trusted contact
+  saved, says so honestly and offers a link to Settings. The screen states
+  "Wording pending counsellor review." The SOS flow was extracted into
+  `services/sos_flow.dart` so Help and HelpNow share it.
+- **Next**: Step 4 (safety plan) or Step 6 (ambulance button), as the developer
+  confirms.

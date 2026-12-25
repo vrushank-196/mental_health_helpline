@@ -92,15 +92,26 @@ void main() {
     expect(find.text('Start SOS'), findsOneWidget);
   });
 
-  testWidgets('Urgent help button explains that the screen is coming soon', (
+  testWidgets('Urgent help button opens the calm help screen in one tap', (
     WidgetTester tester,
   ) async {
     await _pumpApp(tester);
 
     await tester.tap(find.text('I need help now'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.textContaining('Step 3'), findsOneWidget);
+    expect(find.text('Take one slow breath. You are not alone.'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Call 14416'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Call 112'), findsOneWidget);
+    expect(
+      find.widgetWithText(FilledButton, 'SOS with location'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Wording pending counsellor review.'),
+      300,
+    );
+    expect(find.text('Wording pending counsellor review.'), findsOneWidget);
   });
 
   testWidgets('contact added in Settings is used by SOS on the Help tab', (

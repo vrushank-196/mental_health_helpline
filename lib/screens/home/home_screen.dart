@@ -2,11 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 /// The Home tab: the urgent help button, daily check-in and shortcuts.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.onOpenTab});
+  const HomeScreen({
+    super.key,
+    required this.onOpenTab,
+    required this.onOpenHelpNow,
+  });
 
   /// Lets Home jump to another tab. 0 = Home, 1 = Help, 2 = Tools,
   /// 3 = Learn, 4 = Settings.
   final ValueChanged<int> onOpenTab;
+
+  /// Opens the "I need help now" calm screen in one tap.
+  final VoidCallback onOpenHelpNow;
 
   void _showComingSoon(BuildContext context, String message) {
     ScaffoldMessenger.of(context)
@@ -42,10 +49,7 @@ class HomeScreen extends StatelessWidget {
 
             // The biggest, most visible button on the screen: urgent help.
             FilledButton.icon(
-              onPressed: () => _showComingSoon(
-                context,
-                'The "I need help now" screen arrives in Step 3.',
-              ),
+              onPressed: onOpenHelpNow,
               style: FilledButton.styleFrom(
                 backgroundColor: colours.error,
                 foregroundColor: colours.onError,
