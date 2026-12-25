@@ -96,7 +96,7 @@ confirm on a real phone.
 | Step | Feature | Status |
 | --- | --- | --- |
 | 1 | Project setup and navigation | Done |
-| 2 | Helplines (offline, tap to open dialer) | Not started |
+| 2 | Helplines (offline, tap to open dialer) | Done |
 | — | Trusted contacts + SOS with location (pulled forward at the developer's request; in the brief's numbering this is Step 5) | Not started |
 | 3 | I need help now (calm screen for suicidal thoughts) | Not started |
 | 4 | Safety plan | Not started |
@@ -202,4 +202,10 @@ test/                            widget and unit tests
   navigation shell (Home, Help, Tools, Learn, Settings), theme, placeholder
   lists, 4 widget tests, debug APK built. Package ID later changed to
   `com.thevl.mindhelp`.
-- **Next**: Step 2 (Helplines).
+- **Step 2 — done**: offline Helplines list on the Help tab. Confirmed
+  numbers only: Tele-MANAS 14416, Tele-MANAS 1-800-891-4416, emergency 112.
+  Tapping opens the dialer via `tel:` links (`url_launcher`); no call is
+  placed automatically and no call permission is requested. College counsellor
+  shown as a non-tappable "Number to be confirmed" placeholder.
+- **Next**: trusted contacts in Settings + SOS with location (pulled forward
+  to now).

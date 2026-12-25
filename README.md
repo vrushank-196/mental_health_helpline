@@ -14,7 +14,7 @@ v1 is being built one feature at a time:
 | Step | Feature | Status |
 | ---- | ------- | ------ |
 | 1 | Project setup and navigation | Done |
-| 2 | Helplines | Next |
+| 2 | Helplines | Done |
 | 3 | I need help now | Planned |
 | 4 | Safety plan | Planned |
 | 5 | SOS with location | Planned |

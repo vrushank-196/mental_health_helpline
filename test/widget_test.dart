@@ -30,8 +30,8 @@ void main() {
     await tester.tap(find.text('Help'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Helplines'), findsOneWidget);
-    expect(find.textContaining('Tele-MANAS'), findsOneWidget);
+    expect(find.text('14416'), findsOneWidget);
+    expect(find.text('1-800-891-4416'), findsOneWidget);
   });
 
   testWidgets('Helplines shortcut on Home opens the Help tab', (
@@ -42,7 +42,7 @@ void main() {
     await tester.tap(find.text('Helplines'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Safety plan'), findsOneWidget);
+    expect(find.text('14416'), findsOneWidget);
   });
 
   testWidgets('Urgent help button explains that the screen is coming soon', (

@@ -1,0 +1,31 @@
+import 'package:url_launcher/url_launcher.dart';
+
+/// Opens a link in another app (dialer, SMS app, browser).
+///
+/// Returns true when the other app accepted the link. This is a typedef so
+/// tests can pass in a fake instead of opening real apps.
+typedef ExternalOpener = Future<bool> Function(Uri uri);
+
+/// The real opener used by the app. Accounts and system apps are opened
+/// outside our app, and we never see or store what happens there.
+Future<bool> launchExternally(Uri uri) {
+  return launchUrl(uri, mode: LaunchMode.externalApplication);
+}
+
+/// A `tel:` link that opens the phone's dialer with [number] filled in.
+///
+/// It never starts a call by itself and needs no call permission.
+Uri dialerUri(String number) {
+  final String digits = number.replaceAll(RegExp(r'[^0-9+]'), '');
+  return Uri(scheme: 'tel', path: digits);
+}
+
+/// An `sms:` link that opens the SMS app with the recipients and message
+/// filled in. It never sends the message and needs no SMS permission.
+Uri smsUri({required List<String> recipients, required String body}) {
+  return Uri(
+    scheme: 'sms',
+    path: recipients.join(','),
+    queryParameters: <String, String>{'body': body},
+  );
+}
