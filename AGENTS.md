@@ -102,7 +102,7 @@ confirm on a real phone.
 | 4 | Safety plan | Not started |
 | 6 | Ambulance button (108) | Not started |
 | 7 | Daily check-in | Not started |
-| 8 | Breathing and grounding | Not started |
+| 8 | Breathing and grounding | Done |
 | 9 | Awareness articles | Not started |
 | 10 | Mental math | Not started |
 
@@ -168,6 +168,7 @@ lib/
 ├── main.dart                    starts the app, loads on-device data
 ├── app.dart                     MaterialApp: title, theme, RootShell
 ├── theme/app_theme.dart         colours and shared styles
+├── data/calm_exercises.dart     breathing rhythms + grounding steps
 ├── data/helplines.dart          confirmed helpline list + placeholder
 ├── models/trusted_contact.dart  TrustedContact model (+ JSON)
 ├── services/
@@ -182,6 +183,9 @@ lib/
 │   ├── help/help_screen.dart
 │   ├── help/help_now_screen.dart    Step 3 calm screen
 │   ├── help/sos_countdown_dialog.dart
+│   ├── tools/breathing_screen.dart    breathing timer
+│   ├── tools/grounding_screen.dart    5-4-3-2-1 senses exercise
+│   ├── tools/tool_routes.dart         opens a tool screen by id
 │   ├── tools/tools_screen.dart
 │   ├── learn/learn_screen.dart
 │   ├── settings/settings_screen.dart
@@ -195,6 +199,7 @@ test/
 ├── trusted_contact_test.dart    phone/name validation, JSON
 ├── trusted_contacts_store_test.dart  add/edit/delete, max 3, persistence
 ├── settings_screen_test.dart    contacts UI (add, edit, delete, limit)
+├── breathing_grounding_test.dart  breathing and grounding timers
 ├── external_links_test.dart     sms: body encoding (%20, not '+')
 ├── sos_message_test.dart        SMS text with/without coordinates
 ├── sos_flow_test.dart           countdown, cancel, location, SMS, no contacts
@@ -259,5 +264,9 @@ test/
   (+91 added only to 10-digit Indian numbers; "+" and spaces stripped). If
   WhatsApp cannot open, the SMS option stays available. Nothing is sent
   automatically.
-- **Next**: Step 4 (safety plan) or Step 6 (ambulance button), as the developer
-  confirms.
+- **Step 8 — done**: offline Breathing timer (Slow breathing and Box breathing,
+  phases, pause/reset, rounds) and 5-4-3-2-1 Grounding senses exercise with a
+  per-step timer and next/restart controls. Available from the Tools tab with
+  cautious wording ("may help you feel steadier", not treatment).
+- **Next**: Step 4 (safety plan), Step 6 (ambulance button), or the remaining
+  requested tools, as the developer confirms.

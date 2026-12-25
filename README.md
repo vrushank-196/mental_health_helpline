@@ -20,7 +20,7 @@ v1 is being built one feature at a time:
 | 5 | SOS with location + trusted contacts | Done (built ahead of steps 3–4) |
 | 6 | Ambulance button (108) | Planned |
 | 7 | Daily check-in | Planned |
-| 8 | Breathing and grounding | Planned |
+| 8 | Breathing and grounding | Done |
 | 9 | Awareness articles | Planned |
 | 10 | Mental math | Planned |
 
